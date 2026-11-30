@@ -1,0 +1,52 @@
+digraph UML {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, ranksep=0.68, nodesep=0.32];
+  node [shape=plain, fontname="Arial", fontsize=13];
+  edge [fontname="Arial", fontsize=10, color="#415A70", fontcolor="#263B4C", arrowsize=0.75];
+
+  KameraProba [label=<<TABLE BORDER="0" CELLBORDER="1" COLOR="#52718A" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD BGCOLOR="#E3EFF8"><B>KameraProba</B></TD></TR>
+    <TR><TD ALIGN="LEFT">+ main(args)</TD></TR>
+  </TABLE>>];
+  KamerasMeres [label=<<TABLE BORDER="0" CELLBORDER="1" COLOR="#52718A" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD BGCOLOR="#E3EFF8"><B>KamerasMeres</B></TD></TR>
+    <TR><TD ALIGN="LEFT">− KAMERA_INDEX: int</TD></TR>
+    <TR><TD ALIGN="LEFT">+ indit(elonezet)</TD></TR>
+  </TABLE>>];
+  MeresiAblak [label=<<TABLE BORDER="0" CELLBORDER="1" COLOR="#52718A" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD BGCOLOR="#E3EFF8"><B>MeresiAblak</B></TD></TR>
+    <TR><TD ALIGN="LEFT">− mintak: ArrayList&lt;SzinMinta&gt;</TD></TR>
+    <TR><TD ALIGN="LEFT">+ hozzaad(ido, r, g, b)<BR ALIGN="LEFT"/>+ kesz(): boolean<BR ALIGN="LEFT"/>+ egyenletesMintak(): double[][]<BR ALIGN="LEFT"/>+ torol()</TD></TR>
+  </TABLE>>];
+  SzinMinta [label=<<TABLE BORDER="0" CELLBORDER="1" COLOR="#52718A" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD BGCOLOR="#E3EFF8"><FONT POINT-SIZE="10">«record»</FONT><BR/><B>SzinMinta</B></TD></TR>
+    <TR><TD ALIGN="LEFT">− ido, r, g, b: double</TD></TR>
+  </TABLE>>];
+  PulzusBecslo [label=<<TABLE BORDER="0" CELLBORDER="1" COLOR="#52718A" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD BGCOLOR="#E3EFF8"><B>PulzusBecslo</B></TD></TR>
+    <TR><TD ALIGN="LEFT">+ ertekel(ablak, vanArc, unixIdo, masodperc)</TD></TR>
+  </TABLE>>];
+  MeresiEredmeny [label=<<TABLE BORDER="0" CELLBORDER="1" COLOR="#52718A" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD BGCOLOR="#E3EFF8"><FONT POINT-SIZE="10">«record»</FONT><BR/><B>MeresiEredmeny</B></TD></TR>
+    <TR><TD ALIGN="LEFT">− unixIdo, masodperc: long<BR ALIGN="LEFT"/>− green, chrom, pos: Integer<BR ALIGN="LEFT"/>− allapot: String</TD></TR>
+  </TABLE>>];
+  JsonNaplo [label=<<TABLE BORDER="0" CELLBORDER="1" COLOR="#52718A" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD BGCOLOR="#E3EFF8"><B>JsonNaplo</B></TD></TR>
+    <TR><TD ALIGN="LEFT">− fajl: Path<BR ALIGN="LEFT"/>− iro: RandomAccessFile<BR ALIGN="LEFT"/>− tombVege: long</TD></TR>
+    <TR><TD ALIGN="LEFT">+ ir(eredmeny)<BR ALIGN="LEFT"/>+ beolvas(fajl): List&lt;MeresiEredmeny&gt;<BR ALIGN="LEFT"/>+ close()</TD></TR>
+  </TABLE>>];
+  Konzol [label=<<TABLE BORDER="0" CELLBORDER="1" COLOR="#52718A" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD BGCOLOR="#E3EFF8"><B>Konzol</B></TD></TR>
+    <TR><TD ALIGN="LEFT">+ kiir(sor)</TD></TR>
+  </TABLE>>];
+
+KameraProba -> KamerasMeres [style=dashed, label="élő mérés"];
+  KameraProba -> JsonNaplo [style=dashed, label="megnyit"];
+  KamerasMeres -> MeresiAblak [style=dashed, label="mintát ad"];
+  KamerasMeres -> PulzusBecslo [style=dashed, label="becslést kér"];
+  KamerasMeres -> JsonNaplo [style=dashed, label="ment"];
+  KamerasMeres -> Konzol [style=dashed, label="kiír"];
+  MeresiAblak -> SzinMinta [dir=both, arrowtail=diamond, arrowhead=none, taillabel="1", headlabel="0..*", labeldistance=1.6];
+  PulzusBecslo -> MeresiEredmeny [style=dashed, label="létrehoz"];
+  JsonNaplo -> MeresiEredmeny [style=dashed, label="ír / olvas"];
+  Konzol -> MeresiEredmeny [style=dashed, label="megjelenít"];
+}

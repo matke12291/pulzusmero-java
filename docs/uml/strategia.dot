@@ -1,0 +1,22 @@
+digraph Strategia {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, ranksep=0.7, nodesep=0.34];
+  node [shape=record, fontname="Arial", fontsize=13, style=filled, fillcolor="#EFF6FA", color="#52718A", margin="0.13,0.09"];
+  edge [fontname="Arial", fontsize=10, color="#415A70", fontcolor="#263B4C", arrowsize=0.75];
+
+  PulzusBecslo [label="{PulzusBecslo|− green, chrom, pos: PulzusAlgoritmus|+ ertekel(…): MeresiEredmeny\l− becsul(algoritmus, rgb): Integer\l}"];
+  PulzusAlgoritmus [label="{«interface»\nPulzusAlgoritmus|+ jel(rgb): double[]}"];
+  Green [label="{Green|+ jel(rgb): double[]}"];
+  Chrom [label="{Chrom|+ jel(rgb): double[]}"];
+  Pos [label="{Pos|+ jel(rgb): double[]}"];
+  PulzusSzamitas [label="{PulzusSzamitas|+ bpm(jel): double\l~ normalizal(rgb): double[][]\l~ szoras(adatok): double\l}"];
+
+  PulzusBecslo -> PulzusAlgoritmus [dir=both, arrowtail=diamond, arrowhead=none, taillabel="1", headlabel="3", label="saját stratégiák", labeldistance=1.65];
+  PulzusAlgoritmus -> Green [dir=back, arrowtail=empty, style=dashed];
+  PulzusAlgoritmus -> Chrom [dir=back, arrowtail=empty, style=dashed];
+  PulzusAlgoritmus -> Pos [dir=back, arrowtail=empty, style=dashed];
+  PulzusBecslo -> PulzusSzamitas [style=dashed, label="BPM-et keres"];
+  Chrom -> PulzusSzamitas [style=dashed];
+  Pos -> PulzusSzamitas [style=dashed];
+
+  IllegalArgumentException -> HibasMeresException [dir=back, arrowtail=empty];
+}
