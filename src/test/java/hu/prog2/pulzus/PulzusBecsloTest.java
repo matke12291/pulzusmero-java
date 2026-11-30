@@ -20,7 +20,7 @@ public class PulzusBecsloTest {
     }
 
     @Test
-    public void egyHertzHuszSzazadMindharomModszerrel72Bpm() {
+    public void ismertJelMindharomModszerrel72Bpm() {
         for (int i = 0; i <= 450; i++) {
             double ido = i / 30.0;
             double zold = 120 + 4 * Math.sin(2 * Math.PI * 1.2 * ido);
@@ -39,6 +39,19 @@ public class PulzusBecsloTest {
                 becslo.ertekel(ablak, true, 115, 15));
         ablak.hozzaad(16, 100, 100, 100);
         assertFalse(ablak.kesz());
+    }
+
+    @Test
+    public void koztesIdopontraIsKiszamoljaASzinatlagot() {
+        // Szabálytalan időpontok, lineárisan növekvő vörös csatorna.
+        for (int i = 0; i <= 300; i++) {
+            double ido = i * 0.05 + (i % 2) * 0.01;
+            ablak.hozzaad(ido, 100 + ido, 120, 80);
+        }
+        double[][] rgb = ablak.egyenletesMintak();
+        assertEquals(451, rgb[0].length);
+        assertEquals(100 + 1.0 / 30, rgb[0][1], 0.000001);
+        assertEquals(115, rgb[0][450], 0.000001);
     }
 
     @Test

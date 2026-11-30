@@ -26,6 +26,7 @@ public class JsonNaploTest {
         try (JsonNaplo naplo = new JsonNaplo(mappa.getRoot().toPath())) {
             fajl = naplo.getFajl();
             assertTrue(JsonNaplo.beolvas(fajl).isEmpty());
+            assertThrows(HibasMeresException.class, () -> naplo.ir(null));
             naplo.ir(utolso);
             assertEquals(List.of(utolso), JsonNaplo.beolvas(fajl));
             naplo.ir(elso);

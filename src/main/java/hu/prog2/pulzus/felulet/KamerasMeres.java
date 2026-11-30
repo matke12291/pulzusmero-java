@@ -48,7 +48,10 @@ public class KamerasMeres {
             System.out.println(elonezet ? "Leállítás: Enter a konzolban vagy ESC a kameraablakban." : "Leállítás: Enter.");
             System.out.println("JSON-fájl: " + naplo.getFajl());
 
-            while (kamera.read(kep) && !kep.empty()) {
+            while (true) {
+                if (!kamera.read(kep) || kep.empty()) {
+                    throw new IOException("A kamera nem adott képkockát, a mérés megállt.");
+                }
                 double ido = (System.nanoTime() - kezdet) / 1_000_000_000.0;
                 Rect talalat = homlokKeresese(kep, arcKereso);
                 if (talalat != null) {
@@ -96,7 +99,6 @@ public class KamerasMeres {
                 }
             }
             System.out.println("A mérés befejeződött.");
-
         } finally {
             kep.release();
             kamera.release();

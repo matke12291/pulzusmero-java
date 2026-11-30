@@ -43,6 +43,9 @@ public class JsonNaplo implements AutoCloseable {
     }
 
     public void ir(MeresiEredmeny eredmeny) throws IOException {
+        if (eredmeny == null) {
+            throw new HibasMeresException("Üres mérési bejegyzés nem menthető.");
+        }
         String elvalaszto = tombVege == 2 ? "" : ",\n";
         String sor = elvalaszto + JSON.toJson(eredmeny);
         iro.seek(tombVege);
