@@ -1,95 +1,82 @@
-# Pulzusmérő Java
+# Kamerás pulzusmérő
 
-Programozás 2 beadandó projekt. A program webkamera képéből, a homlok egy kijelölt területének átlagos színváltozásából becsül pulzust GREEN, CHROM és POS módszerrel.
+**Programozás 2 · Németh Máté Barnabás**
 
-## Működés
+A felhasználó webkamerával szeretné megfigyelni, hogyan változik a homlokának átlagos színe, és ebből három módszer milyen pulzust becsül. A program élőben kiírja a GREEN, CHROM és POS eredményét, másodpercenként JSON-ba menti a mérést, és egy választott korábbi mérést időrendben is meg tud jeleníteni.
 
-- OpenCV segítségével megnyitja a kamerát és megkeresi az arcot.
-- A homlokon kijelölt területről minden képkockán RGB-színátlagot gyűjt.
-- Az utolsó 15 másodperc mintáiból másodpercenként új becslést készít.
-- Mindhárom módszer eredményét kiírja a konzolra, és időbélyeggel JSON-fájlba menti.
-- Egy egyszerű kameraablakban zöld téglalap mutatja a mérési területet.
+## Gyors próba kamera nélkül
 
-## Követelmények
+JDK 17 vagy újabb és Maven 3.9 ajánlott. Az első fordításhoz internetkapcsolat szükséges. A parancsokat abban a mappában futtasd, amelyben a `pom.xml` van.
 
-- JDK 17 vagy újabb.
-- IntelliJ IDEA Maven-támogatással, vagy parancssori Maven.
-- Webkamera és kameraengedély.
-- Az első Maven-betöltéshez internetkapcsolat az OpenCV és a fordításhoz szükséges függőségek letöltéséhez.
+```powershell
+mvn clean verify
+mvn dependency:copy-dependencies "-DincludeScope=runtime"
+java -cp "target/classes;target/dependency/*" KameraProba --visszaolvas docs/pelda.json
+```
 
-## Futtatás IntelliJ IDEA-ban
+A mellékelt példában a 15. másodperc van előrébb a fájlban. A feldolgozás után a konzolon ezt látod.
 
-1. Klónozd a repót, vagy töltsd le a **Code → Download ZIP** lehetőséggel és csomagold ki.
-2. A projekt gyökérmappáját nyisd meg, amelyben a **pom.xml** található.
-3. Töltsd be Maven-projektként, és várd meg a függőségek letöltését.
-4. A projekt JDK-ja legyen legalább 17-es.
-5. Nyisd meg az **src/main/java/KameraProba.java** fájlt, és indítsd a **main** metódust.
-6. A futtatás **Working directory** beállítása a projekt gyökérmappája legyen, hogy a program megtalálja a **modellek** könyvtárat.
+```text
+0 s | GREEN=-- CHROM=-- POS=-- BPM | gyujtes
+15 s | GREEN=72 CHROM=73 POS=72 BPM | becsles
+Beolvasott bejegyzések: 2
+```
 
-Az első becsléshez legalább 15 másodpercnyi adat kell. Szemből nézz a kamerába, egyenletes megvilágításban. Leállításhoz nyomj **ESC**-et a kameraablakban, zárd be azt, vagy nyomj **Enter**-t a konzolban.
+A `mvn test` csak a tesztelési fázisig fut. A `mvn clean verify` tiszta fordítást, JUnit-tesztet és csomagolást is végez. Linuxon és macOS-en a Java-osztályútvonal elválasztója kettőspont, tehát `"target/classes:target/dependency/*"`.
 
-## Futtatás parancssorból Windows alatt
+## Élő mérés
 
-A projekt gyökérmappájában, telepített Maven és beállított JDK mellett.
+Az előző parancsok után Windows alatt így indul a kamera.
 
-~~~powershell
-mvn compile dependency:copy-dependencies
+```powershell
 java -cp "target/classes;target/dependency/*" KameraProba
-~~~
+```
 
-Újabb JDK natív hozzáférési figyelmeztetésénél a Java-parancs így is indítható.
+IntelliJ IDEA-ban nyisd meg a `pom.xml`-t projektként, töltsd be a Maven-függőségeket, majd futtasd a `KameraProba.main` metódust. A munkakönyvtár a projekt gyökere legyen, innen töltődik be a `modellek/haarcascade_frontalface_default.xml`. Az előző példát a Run Configuration **Program arguments** mezőjében a `--visszaolvas docs/pelda.json` értékkel próbálhatod ki.
 
-~~~powershell
-java --enable-native-access=ALL-UNNAMED -cp "target/classes;target/dependency/*" KameraProba
-~~~
+| Művelet | Argumentum | Eredmény |
+|---|---|---|
+| Élő mérés előnézettel | üresen hagyva | A zöld téglalap mutatja a homlok mérési területét. |
+| Élő mérés konzolban | `--konzol` | Ugyanaz a mérés és mentés, előnézet nélkül. |
+| Régi mérés megnyitása | `--visszaolvas "fájl elérési útja"` | Kiírja a mérési másodperc szerint rendezett sorokat. |
+| Használat | `--segitseg` | Kiírja az indítási lehetőségeket. |
 
-## Beállítások
+Élő méréshez engedélyezd a webkamerát (alapértelmezett indexe 0), és nézz szemből a kamerába egyenletes fényben. Az első becsléshez legalább 15 másodpercnyi használható adat kell. Leállításkor nyomj Entert a konzolban vagy ESC-et az előnézeti ablakban. Minden mérés külön `meresek/pulzus_…json` fájlba kerül. A program megjeleníti a pontos útvonalat.
 
-A KameraProba.java elején.
+| Állapot | Jelentés |
+|---|---|
+| `gyujtes` | Van követett homlokterület, az időablak még töltődik. |
+| `nincs_arc` | Jelenleg nincs használható homlokterület. |
+| `becsles` | Elkészült a jelfeldolgozás. Egy adott módszer eredménye jel hiányában üres lehet. |
 
-~~~java
-private static final int KAMERA_INDEX = 0;
-private static final boolean KAMERA_ABLAK = true;
-~~~
+A hiányzó érték a konzolon `--`, a fájlban `null`. A `unix_ido` a valós idő Unix-másodpercben, a `masodperc` a mérés kezdete óta eltelt egész másodperc.
 
-A KAMERA_INDEX a kamera sorszáma. A KAMERA_ABLAK false értékével kizárólag a konzolos kimenet marad.
+## OOP-megoldás és követelmények
 
-## Eredmény
+| Követelmény | Hol látható a kódban? |
+|---|---|
+| Egységbezárás és objektumok kapcsolata | Egy `MeresiAblak` saját, privát `ArrayList<SzinMinta>` listát kezel. A `hozzaad` hozza létre a mintát. Egy ablakhoz nulla vagy több minta tartozik. |
+| Absztrakció, altípusok és polimorfizmus | A `PulzusAlgoritmus` interfész egy `jel(rgb)` műveletet ír elő. A `Green`, `Chrom` és `Pos` saját implementációt ad. A `PulzusBecslo.becsul` mindhármat az interfész típusán keresztül hívja. |
+| **Strategy tervezési minta** | A környezet a `PulzusBecslo`, a közös szerződés a `PulzusAlgoritmus`, a három konkrét stratégia a három jelképző osztály. Így ugyanaz a becslőlépés mindhárom jelképzést használhatja, és közös marad a BPM-keresés. |
+| Generikus gyűjtemény és rendezés | A minták és a beolvasott eredmények típusa ismert. A `JsonNaplo.beolvas` a `Comparator.comparingLong(MeresiEredmeny::masodperc)` segítségével időrendbe rendezi a sorokat. |
+| Saját kivétel és ellenőrzés | A `HibasMeresException` például az ismétlődő mintaidőt vagy egy tartományon kívüli BPM-et jelzi. A belépési pont érthető hibaüzenetet ír. |
+| Adatmegőrzés | A `JsonNaplo` ugyanazt a JSON-mezőkészletet írja és olvassa, mint a korábbi projektverzió. Az író és az olvasó is `try-with-resources` blokkban zárul. |
+| Tesztelés | A `src/test/java` alatt JUnit-tesztek ellenőrzik az állapotokat, a három algoritmust, a hibás adatot, a JSON-mentést, a visszaolvasást és a rendezést. |
 
-A konzolon a GREEN, CHROM és POS értékek BPM-ben jelennek meg. A gyujtes állapotban még nincs elegendő adat, a nincs_arc használható arc hiányát jelzi. A becsles azt jelenti, hogy lefutott a számítás.
+A `modell` csomag az adatoké és szabályaiké, a `szamitas` a becslésé, a `tarolas` a naplóé, a `felulet` a kameráé és a konzolos megjelenítésé. A rövid `KameraProba` belépési pont választja ki az üzemmódot.
 
-Minden futáshoz új fájl készül a **meresek** mappában. A program kiírja annak teljes útvonalát.
+## Tervezési döntések és korlátok
 
-Az alábbi bejegyzés szemléltető példa.
+- Egy mérés alatt ugyanaz az ablak gyűjti az új mintákat. A program az utolsó 15 másodpercből képez 30 Hz-es egyenletes jelet. Az egymást követő becslések egy másodperccel tolódnak el.
+- Egy arc homlokterületét használjuk. Fél másodpercnél hosszabb kiesés után újra elegendő mintát kell gyűjteni.
+- A CHROM és a POS egyszerűsített változata a teljes ablakon számol. A frekvenciakeresés 45–180 BPM között, egész értékekkel dolgozik. A mozgás és a megvilágítás változása befolyásolja az eredményt.
+- A fájl a becsléseket őrzi meg. A kameraképkockák csak a feldolgozás idejére élnek a memóriában. A mesterséges tesztjel az algoritmus működését ellenőrzi, az emberi mérés pontosságához külön referenciaeszközös mérés szükséges.
 
-~~~json
-{"unix_ido":1795600015,"masodperc":15,"green":72,"chrom":73,"pos":72,"allapot":"becsles"}
-~~~
+## Dokumentáció
 
-A JSON-fájl ilyen bejegyzések listája. Hiányzó becslésnél null szerepel. A unix_ido a bejegyzés valós időpontja másodpercben, a masodperc a program indulása óta eltelt idő.
+- [UML-osztálydiagram és jelmagyarázat](docs/osztalydiagram.md)
+- [Felhasználói történetek és elfogadási feltételek](docs/felhasznaloi-tortenetek.md)
+- [Tanulási útmutató a védéshez](TANULASI_UTMUTATO.md)
+- [Az 1.0.0 verzió kiadási jegyzete](docs/kiadas-1.0.0.md)
 
-## A projekt fájljai
-
-| Fájl vagy mappa | Szerep |
-| --- | --- |
-| src/main/java/KameraProba.java | Főprogram, kamera, arc- és homlokterület, konzol és előnézet. |
-| src/main/java/MeresiAblak.java | A minták tárolása és egyenletes időközű újramintázása. |
-| src/main/java/PulzusSzamitas.java | GREEN, egyszerűsített CHROM és POS, közös frekvenciakereső. |
-| src/main/java/JsonNaplo.java | Az eredmények JSON-naplózása. |
-| modellek/haarcascade_frontalface_default.xml | Az OpenCV arcfelismerő modellje, az eredeti licencszöveggel a fájlban. |
-| pom.xml | Maven-projektleírás, Java-verzió és OpenCV-függőség. |
-| TANULASI_UTMUTATO.md | Részletes magyarázat az osztályokról, a Java-elemekről és a számításokról. |
-
-A target mappa fordításkor, a meresek mappa futtatáskor keletkezik.
-
-## Egyszerűsítések és korlátok
-
-A projekt oktatási pulzusbecslő prototípus. A CHROM és POS színkombinációs alapképleteit egy teljes 15 másodperces ablakra alkalmazza. A frekvenciakereső 45–180 BPM között, egy BPM-es lépésekkel vizsgálja a jelet.
-
-A mozgás, a fényváltozás és a kamera zajossága hibás becslést okozhat. A program külön megbízhatósági pontszámot nem számol. A becsles állapot a számítás elkészültét jelzi, a pontosság igazolásához referenciaeszközzel végzett mérés szükséges.
-
-## Felhasznált könyvtár és módszerek
-
-- [OpenCV Java dokumentáció](https://docs.opencv.org/4.9.0/javadoc/)
-- [OpenPnP OpenCV Java-csomag](https://github.com/openpnp/opencv)
-- [GREEN, CHROM és POS módszerek és eredeti közleményeik](https://phuselab.github.io/pyVHR/pyVHR.BVP.html)
+A saját programkód licencét a [LICENSE](LICENSE) tartalmazza. Az OpenCV arcmodell eredeti licencszövege az XML fejlécében található.
