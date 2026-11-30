@@ -1,51 +1,13 @@
-public class PulzusSzamitas {
-    private static final double EPSZILON = 0.00000001;
+package hu.prog2.pulzus.szamitas;
 
-    public static double[] green(double[][] rgb) {
-        return rgb[1].clone();
-    }
+import hu.prog2.pulzus.modell.MeresiAblak;
 
-    public static double[] chrom(double[][] rgb) {
-        double[][] normal = normalizal(rgb);
-        int darab = rgb[0].length;
-        double[] x = new double[darab];
-        double[] y = new double[darab];
-        for (int i = 0; i < darab; i++) {
-            double r = normal[0][i];
-            double g = normal[1][i];
-            double b = normal[2][i];
-            x[i] = 3 * r - 2 * g;
-            y[i] = 1.5 * r + g - 1.5 * b;
-        }
-        double alfa = szoras(x) / Math.max(szoras(y), EPSZILON);
-        double[] jel = new double[darab];
-        for (int i = 0; i < darab; i++) {
-            jel[i] = x[i] - alfa * y[i];
-        }
-        return jel;
-    }
+public final class PulzusSzamitas {
+    static final double EPSZILON = 0.00000001;
 
-    public static double[] pos(double[][] rgb) {
-        double[][] normal = normalizal(rgb);
-        int darab = rgb[0].length;
-        double[] x = new double[darab];
-        double[] y = new double[darab];
-        for (int i = 0; i < darab; i++) {
-            double r = normal[0][i];
-            double g = normal[1][i];
-            double b = normal[2][i];
-            x[i] = g - b;
-            y[i] = g + b - 2 * r;
-        }
-        double alfa = szoras(x) / Math.max(szoras(y), EPSZILON);
-        double[] jel = new double[darab];
-        for (int i = 0; i < darab; i++) {
-            jel[i] = x[i] + alfa * y[i];
-        }
-        return jel;
-    }
+    private PulzusSzamitas() {}
 
-    private static double[][] normalizal(double[][] rgb) {
+    static double[][] normalizal(double[][] rgb) {
         double[][] normal = new double[3][rgb[0].length];
         for (int csatorna = 0; csatorna < 3; csatorna++) {
             double atlag = atlag(rgb[csatorna]);
@@ -98,7 +60,7 @@ public class PulzusSzamitas {
         return osszeg / adatok.length;
     }
 
-    private static double szoras(double[] adatok) {
+    static double szoras(double[] adatok) {
         double kozep = atlag(adatok);
         double negyzetOsszeg = 0;
         for (int i = 0; i < adatok.length; i++) {
